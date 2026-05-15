@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#0D1B2A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>GráficaPro — Painel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --blue-50: #E6F1FB;
+  --blue-100: #B5D4F4;
+  --blue-400: #378ADD;
+  --blue-600: #185FA5;
+  --blue-800: #0C447C;
+  --blue-900: #042C53;
+  --purple-50: #EEEDFE;
+  --purple-400: #7F77DD;
+  --purple-600: #534AB7;
+  --purple-800: #3C3489;
+  --gray-50: #F7F7F5;
+  --gray-100: #EDEDEA;
+  --gray-200: #D3D1C7;
+  --gray-400: #888780;
+  --gray-600: #5F5E5A;
+  --gray-800: #2C2C2A;
+  --green-50: #EAF3DE;
+  --green-600: #3B6D11;
+  --green-800: #27500A;
+  --amber-50: #FAEEDA;
+  --amber-600: #854F0B;
+  --amber-800: #633806;
+  --red-50: #FCEBEB;
+  --red-600: #A32D2D;
+  --red-800: #791F1F;
+  --sidebar-bg: #0D1B2A;
+  --font-display: 'Syne', sans-serif;
+  --font: 'DM Sans', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --sidebar-w: 230px;
+  --topbar-h: 60px;
+  --bottombar-h: 64px;
+  --ease: 0.22s cubic-bezier(0.4,0,0.2,1);
+}
+
+html { height: 100%; }
+body {
+  font-family: var(--font);
+  background: #EEF0F3;
+  color: var(--gray-800);
+  height: 100%;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ── LAYOUT ── */
+.app { display: flex; height: 100vh; overflow: hidden; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--sidebar-bg);
+  display: flex; flex-direction: column;
+  flex-shrink: 0; z-index: 200;
+  transition: transform var(--ease);
+  position: relative; overflow: hidden;
+}
+.sidebar-glow {
+  position: absolute; top: -80px; left: -80px;
+  width: 260px; height: 260px;
+  background: radial-gradient(circle, rgba(55,138,221,0.14) 0%, transparent 65%);
+  pointer-events: none;
+}
+.sidebar-logo {
+  padding: 20px 16px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  flex-shrink: 0;
+}
+.logo-wrap { display: flex; align-items: center; gap: 10px; }
+.logo-icon {
+  width: 38px; height: 38px;
+  background: linear-gradient(140deg, #185FA5 0%, #378ADD 100%);
+  border-radius: var(--r-sm);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 14px rgba(55,138,221,0.35);
+}
+.logo-icon i { color: #fff; font-size: 20px; }
+.logo-name { font-family: var(--font-display); color: #fff; font-size: 16px; font-weight: 700; line-height: 1.1; }
+.logo-tag { color: #4E7DA0; font-size: 10px; font-family: var(--font-mono); letter-spacing: 0.06em; }
+
+.sidebar-nav { flex: 1; padding: 14px 10px; overflow-y: auto; }
+.nav-section {
+  font-size: 9px; color: #3A5F7A;
+  text-transform: uppercase; letter-spacing: 0.14em;
+  padding: 12px 8px 5px; font-weight: 600;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 10px; border-radius: var(--r-sm);
+  cursor: pointer; color: #7EA8C9;
+  font-size: 13px; font-weight: 500;
+  transition: background var(--ease), color var(--ease);
+  margin-bottom: 2px; position: relative; user-select: none;
+}
+.nav-item:hover { background: rgba(255,255,255,0.06); color: #B5D4F4; }
+.nav-item.active {
+  background: rgba(24,95,165,0.28); color: #fff;
+  border: 1px solid rgba(55,138,221,0.2);
+}
+.nav-item.active::before {
+  content: ''; position: absolute; left: 0; top: 25%; bottom: 25%;
+  width: 3px; background: #378ADD; border-radius: 0 3px 3px 0;
+}
+.nav-item i { font-size: 18px; flex-shrink: 0; }
+.nav-badge {
+  margin-left: auto; background: #E24B4A; color: #fff;
+  font-size: 10px; padding: 2px 7px; border-radius: 20px; font-weight: 700;
+}
+.sidebar-footer { padding: 12px 10px; border-top: 1px solid rgba(255,255,255,0.07); flex-shrink: 0; }
+.user-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 8px; border-radius: var(--r-sm);
+  cursor: pointer; transition: background var(--ease);
+}
+.user-row:hover { background: rgba(255,255,255,0.05); }
+.user-avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: linear-gradient(135deg, #534AB7, #7F77DD);
+  display: flex; align-items: center; justify-content: center;
+  color: #EEEDFE; font-size: 12px; font-weight: 700; flex-shrink: 0;
+}
+.user-name { color: #B5D4F4; font-size: 12px; font-weight: 500; }
+.user-role { color: #3E6080; font-size: 10px; }
+
+/* ── OVERLAY ── */
+.overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.5); z-index: 150;
+  backdrop-filter: blur(2px);
+}
+.overlay.open { display: block; }
+
+/* ── MAIN ── */
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+
+/* ── TOPBAR ── */
+.topbar {
+  background: #fff; border-bottom: 1px solid #E4E6E9;
+  height: var(--topbar-h);
+  display: flex; align-items: center;
+  padding: 0 20px; gap: 12px;
+  flex-shrink: 0; z-index: 100;
+}
+.hamburger {
+  display: none; width: 36px; height: 36px;
+  align-items: center; justify-content: center;
+  border-radius: var(--r-sm); border: 1px solid #E4E6E9;
+  cursor: pointer; flex-shrink: 0; color: var(--gray-600);
+  transition: background var(--ease);
+}
+.hamburger:hover { background: var(--gray-50); }
+.topbar-info { flex: 1; min-width: 0; }
+.topbar-title {
+  font-family: var(--font-display); font-size: 16px; font-weight: 700;
+  color: var(--gray-800); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.topbar-sub { font-size: 11px; color: var(--gray-400); }
+.topbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: var(--r-sm);
+  font-size: 13px; font-weight: 500; font-family: var(--font);
+  cursor: pointer; border: none;
+  transition: all var(--ease); white-space: nowrap;
+}
+.btn i { font-size: 16px; }
+.btn-primary { background: #185FA5; color: #fff; }
+.btn-primary:hover { background: #0C447C; }
+.btn-ghost { background: transparent; color: var(--gray-600); border: 1px solid #E4E6E9; }
+.btn-ghost:hover { background: var(--gray-50); }
+.bell-btn {
+  width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--r-sm); border: 1px solid #E4E6E9;
+  cursor: pointer; color: var(--gray-600); position: relative;
+  transition: background var(--ease); flex-shrink: 0;
+}
+.bell-btn:hover { background: var(--gray-50); }
+.bell-dot {
+  position: absolute; top: 7px; right: 7px;
+  width: 8px; height: 8px;
+  background: #E24B4A; border-radius: 50%; border: 2px solid #fff;
+}
+
+/* ── CONTENT ── */
+.content {
+  flex: 1; overflow-y: auto; padding: 20px;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ── PANES ── */
+.pane { display: none; animation: paneIn 0.2s ease; }
+.pane.active { display: block; }
+@keyframes paneIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── BOTTOM NAV ── */
+.bottom-nav {
+  display: none;
+  position: fixed; bottom: 0; left: 0; right: 0;
+  height: var(--bottombar-h);
+  background: #fff; border-top: 1px solid #E4E6E9;
+  z-index: 200;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.bn-inner {
+  display: flex; height: 100%;
+  align-items: center; justify-content: space-around;
+  padding: 0 4px;
+}
+.bn-item {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  flex: 1; padding: 6px 4px; cursor: pointer;
+  color: var(--gray-400); font-size: 10px; font-weight: 500;
+  border-radius: var(--r-sm); transition: color var(--ease);
+  position: relative; user-select: none;
+}
+.bn-item i { font-size: 22px; }
+.bn-item.active { color: #185FA5; }
+.bn-badge {
+  position: absolute; top: 4px; right: calc(50% - 18px);
+  background: #E24B4A; color: #fff;
+  font-size: 9px; padding: 1px 5px; border-radius: 10px; font-weight: 700;
+}
+
+/* ── ALERT BAR ── */
+.alert-bar {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--blue-50); border: 1px solid var(--blue-100);
+  border-radius: var(--r-sm); padding: 11px 14px;
+  margin-bottom: 16px; font-size: 12px;
+  color: var(--blue-800); font-weight: 500;
+}
+.alert-bar i { font-size: 17px; color: #185FA5; flex-shrink: 0; }
+.alert-link { margin-left: auto; cursor: pointer; text-decoration: underline; white-space: nowrap; }
+
+/* ── METRICS ── */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px; margin-bottom: 16px;
+}
+.metric-card {
+  background: #fff; border: 1px solid #E4E6E9;
+  border-radius: var(--r-md); padding: 14px;
+  position: relative; overflow: hidden;
+  transition: box-shadow var(--ease);
+}
+.metric-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.07); }
+.m-accent { position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+.m-label { font-size: 10px; color: var(--gray-400); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+.m-value { font-family: var(--font-display); font-size: 22px; font-weight: 700; color: var(--gray-800); line-height: 1; margin-bottom: 5px; }
+.m-delta { font-size: 11px; display: flex; align-items: center; gap: 3px; }
+.up { color: #3B6D11; } .down { color: #A32D2D; } .neu { color: var(--gray-400); }
+
+/* ── 2-COL ── */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+
+/* ── CARD ── */
+.card {
+  background: #fff; border: 1px solid #E4E6E9;
+  border-radius: var(--r-md); padding: 16px;
+  transition: box-shadow var(--ease);
+}
+.card:hover { box-shadow: 0 2px 12px rgba(0,0,0,0.05); }
+.card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.card-title { font-family: var(--font-display); font-size: 13px; font-weight: 600; color: var(--gray-800); display: flex; align-items: center; gap: 6px; }
+.card-title i { font-size: 15px; color: var(--gray-400); }
+.card-action { font-size: 12px; color: #185FA5; cursor: pointer; font-weight: 500; }
+.card-action:hover { text-decoration: underline; }
+
+/* ── OS LIST ── */
+.os-list { display: flex; flex-direction: column; }
+.os-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 0; border-bottom: 1px solid #F2F2EF;
+}
+.os-item:last-child { border-bottom: none; padding-bottom: 0; }
+.os-num { font-family: var(--font-mono); font-size: 11px; color: var(--gray-400); min-width: 52px; }
+.os-info { flex: 1; min-width: 0; }
+.os-name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.os-client { font-size: 11px; color: var(--gray-400); }
+
+/* ── PILLS ── */
+.pill {
+  display: inline-flex; align-items: center;
+  font-size: 10px; font-weight: 700; padding: 3px 9px;
+  border-radius: 20px; white-space: nowrap;
+}
+.pill-blue { background: var(--blue-50); color: var(--blue-800); }
+.pill-purple { background: var(--purple-50); color: var(--purple-800); }
+.pill-amber { background: var(--amber-50); color: var(--amber-800); }
+.pill-green { background: var(--green-50); color: var(--green-800); }
+.pill-red { background: var(--red-50); color: var(--red-800); }
+.pill-gray { background: var(--gray-100); color: var(--gray-600); }
+
+/* ── BARS ── */
+.bar-row { margin-bottom: 10px; }
+.bar-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--gray-600); margin-bottom: 4px; font-weight: 500; }
+.bar-track { height: 6px; background: var(--gray-100); border-radius: 3px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 3px; transition: width 0.8s cubic-bezier(0.4,0,0.2,1); }
+
+/* ── WEEKLY CHART ── */
+.chart-area {
+  height: 90px; background: var(--gray-50);
+  border-radius: var(--r-sm);
+  display: flex; align-items: flex-end; gap: 5px;
+  padding: 8px 8px 0; margin-bottom: 6px;
+}
+.chart-bar {
+  flex: 1; border-radius: 4px 4px 0 0;
+  background: var(--blue-100);
+  transition: background var(--ease); cursor: pointer;
+}
+.chart-bar:hover, .chart-bar.hi { background: #185FA5; }
+.chart-labels { display: flex; gap: 5px; padding: 0 8px; }
+.chart-lbl { flex: 1; text-align: center; font-size: 9px; color: var(--gray-400); font-family: var(--font-mono); }
+
+/* ── TABS ── */
+.tabs {
+  display: flex; gap: 0;
+  border-bottom: 1px solid #E4E6E9;
+  margin-bottom: 16px;
+  overflow-x: auto; scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  padding: 9px 16px; font-size: 13px; font-weight: 500;
+  cursor: pointer; color: var(--gray-400);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px; white-space: nowrap;
+  transition: all var(--ease);
+}
+.tab:hover { color: var(--gray-800); }
+.tab.active { color: #185FA5; border-bottom-color: #185FA5; }
+
+/* ── OS CARDS ── */
+.os-cards { display: flex; flex-direction: column; gap: 10px; }
+.os-card-full {
+  background: #fff; border: 1px solid #E4E6E9;
+  border-radius: var(--r-md); padding: 16px;
+  transition: box-shadow var(--ease);
+}
+.os-card-full:hover { box-shadow: 0 2px 16px rgba(0,0,0,0.07); }
+.os-card-head {
+  display: flex; align-items: flex-start;
+  justify-content: space-between; gap: 10px; margin-bottom: 10px;
+}
+.os-card-id { font-family: var(--font-mono); font-size: 11px; color: var(--gray-400); margin-bottom: 3px; }
+.os-card-title { font-family: var(--font-display); font-size: 15px; font-weight: 600; }
+.os-meta { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.os-mi { font-size: 11px; color: var(--gray-400); display: flex; align-items: center; gap: 4px; }
+.os-mi i { font-size: 13px; }
+.status-btns { padding-top: 12px; border-top: 1px solid #F2F2EF; }
+.status-lbl { font-size: 10px; color: var(--gray-400); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+.sbt-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.sbt {
+  padding: 7px 12px; border-radius: var(--r-sm);
+  border: 1px solid #E4E6E9; background: var(--gray-50);
+  font-size: 12px; font-family: var(--font);
+  cursor: pointer; color: var(--gray-600); font-weight: 500;
+  transition: all var(--ease);
+}
+.sbt:hover { border-color: #185FA5; color: #185FA5; background: var(--blue-50); }
+.sbt.active { background: #185FA5; color: #fff; border-color: #185FA5; }
+
+/* ── CATALOG ── */
+.cat-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; gap: 10px; flex-wrap: wrap; }
+.cat-hdr-info .cat-ttl { font-family: var(--font-display); font-size: 16px; font-weight: 700; }
+.cat-hdr-info .cat-sub { font-size: 12px; color: var(--gray-400); }
+.cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.cat-card {
+  background: #fff; border: 1px solid #E4E6E9;
+  border-radius: var(--r-md); padding: 16px;
+  cursor: pointer; transition: all var(--ease);
+  position: relative; overflow: hidden;
+}
+.cat-card:hover { border-color: #185FA5; box-shadow: 0 6px 24px rgba(24,95,165,0.1); transform: translateY(-2px); }
+.cat-card:active { transform: translateY(0); }
+.cat-icon {
+  width: 46px; height: 46px; border-radius: var(--r-sm);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 12px; font-size: 24px;
+}
+.cat-name { font-family: var(--font-display); font-size: 14px; font-weight: 700; color: var(--gray-800); margin-bottom: 4px; }
+.cat-desc { font-size: 11px; color: var(--gray-400); line-height: 1.5; margin-bottom: 10px; }
+.cat-price { font-size: 13px; font-weight: 600; color: #185FA5; }
+.cat-badge {
+  position: absolute; top: 10px; right: 10px;
+  font-size: 9px; font-weight: 700;
+  background: var(--green-50); color: var(--green-600);
+  padding: 2px 7px; border-radius: 10px;
+  text-transform: uppercase; letter-spacing: 0.05em;
+}
+
+/* ── CLIENTS ── */
+.client-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 0; border-bottom: 1px solid #F2F2EF;
+}
+.client-row:last-child { border-bottom: none; }
+.client-av {
+  width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; flex-shrink: 0;
+}
+.client-info { flex: 1; min-width: 0; }
+.client-name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.client-orders { font-size: 11px; color: var(--gray-400); }
+.client-val { font-family: var(--font-display); font-size: 13px; font-weight: 700; color: #185FA5; white-space: nowrap; }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--gray-200); border-radius: 2px; }
+
+/* ════════════════════
+   TABLET ≤ 1024px
+════════════════════ */
+@media (max-width: 1024px) {
+  .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+  .cat-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ════════════════════
+   MOBILE ≤ 768px
+════════════════════ */
+@media (max-width: 768px) {
+  body { overflow: auto; }
+
+  .app { flex-direction: column; height: auto; min-height: 100vh; }
+
+  /* Sidebar becomes off-canvas drawer */
+  .sidebar {
+    position: fixed; top: 0; left: 0; bottom: 0;
+    width: 280px; height: 100vh;
+    transform: translateX(-100%);
+    box-shadow: none;
+    transition: transform var(--ease), box-shadow var(--ease);
+  }
+  .sidebar.open {
+    transform: translateX(0);
+    box-shadow: 8px 0 32px rgba(0,0,0,0.25);
+  }
+
+  .main { flex: 1; height: auto; overflow: visible; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 100;
+    padding: 0 14px; gap: 8px;
+    height: 56px;
+  }
+  .hamburger { display: flex; }
+  .btn-ghost.desktop { display: none; }
+
+  .content {
+    padding: 14px;
+    overflow: visible;
+    flex: none;
+    padding-bottom: calc(var(--bottombar-h) + 14px + env(safe-area-inset-bottom));
+  }
+
+  .metrics-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .m-value { font-size: 20px; }
+
+  .grid2 { grid-template-columns: 1fr; gap: 12px; }
+
+  .cat-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+
+  .os-card-head { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .sbt { font-size: 11px; padding: 8px 10px; flex: 1 1 auto; text-align: center; }
+
+  .alert-bar { flex-wrap: wrap; }
+  .alert-link { margin-left: 0; }
+
+  .bottom-nav { display: block; }
+
+  .topbar-title { font-size: 15px; }
+}
+
+/* ════════════════════
+   SMALL ≤ 400px
+════════════════════ */
+@media (max-width: 400px) {
+  .metrics-grid { gap: 8px; }
+  .metric-card { padding: 12px; }
+  .m-value { font-size: 18px; }
+  .cat-grid { grid-template-columns: 1fr; }
+  .card { padding: 14px; }
+}
+</style>
+</head>
+<body>
+
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<div class="app">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-glow"></div>
+    <div class="sidebar-logo">
+      <div class="logo-wrap">
+        <div class="logo-icon"><i class="ti ti-printer"></i></div>
+        <div>
+          <div class="logo-name">GráficaPro</div>
+          <div class="logo-tag">v1.0 · painel admin</div>
+        </div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Principal</div>
+      <div class="nav-item active" onclick="go(this,'dash')"><i class="ti ti-layout-dashboard"></i> Dashboard</div>
+      <div class="nav-item" onclick="go(this,'os')"><i class="ti ti-clipboard-list"></i> Ordens de Serviço <span class="nav-badge">4</span></div>
+      <div class="nav-item" onclick="go(this,'cat')"><i class="ti ti-package"></i> Catálogo</div>
+      <div class="nav-section">Financeiro</div>
+      <div class="nav-item" onclick="go(this,'dash')"><i class="ti ti-chart-bar"></i> Relatórios</div>
+      <div class="nav-item" onclick="go(this,'dash')"><i class="ti ti-cash"></i> Fluxo de Caixa</div>
+      <div class="nav-section">Usuários</div>
+      <div class="nav-item" onclick="go(this,'dash')"><i class="ti ti-users"></i> Clientes</div>
+      <div class="nav-item" onclick="go(this,'dash')"><i class="ti ti-user-cog"></i> Funcionários</div>
+      <div class="nav-section">Sistema</div>
+      <div class="nav-item" onclick="go(this,'dash')"><i class="ti ti-bell"></i> Notificações <span class="nav-badge">2</span></div>
+      <div class="nav-item" onclick="go(this,'dash')"><i class="ti ti-settings"></i> Configurações</div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-row">
+        <div class="user-avatar">AD</div>
+        <div><div class="user-name">Administrador</div><div class="user-role">admin@graficapro.com</div></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <div class="main">
+    <header class="topbar">
+      <div class="hamburger" onclick="openSidebar()"><i class="ti ti-menu-2" style="font-size:20px"></i></div>
+      <div class="topbar-info">
+        <div class="topbar-title" id="page-title">Dashboard</div>
+        <div class="topbar-sub">Qui, 14 de maio de 2026</div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-ghost desktop" onclick="go(null,'os')"><i class="ti ti-plus"></i> Nova O.S.</button>
+        <button class="btn btn-primary" onclick="go(null,'os')"><i class="ti ti-plus"></i><span class="desktop"> Novo Pedido</span></button>
+        <div class="bell-btn"><i class="ti ti-bell" style="font-size:18px"></i><span class="bell-dot"></span></div>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- ═══ DASHBOARD ═══ -->
+      <div class="pane active" id="pane-dash">
+        <div class="alert-bar">
+          <i class="ti ti-info-circle"></i>
+          4 ordens aguardando atualização pelos funcionários.
+          <span class="alert-link" onclick="go(null,'os')">Ver agora →</span>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-card"><div class="m-accent" style="background:#185FA5"></div><div class="m-label">Faturamento Hoje</div><div class="m-value">R$&nbsp;3.240</div><div class="m-delta up"><i class="ti ti-trending-up" style="font-size:12px"></i> +14% vs ontem</div></div>
+          <div class="metric-card"><div class="m-accent" style="background:#534AB7"></div><div class="m-label">Pedidos Hoje</div><div class="m-value">17</div><div class="m-delta up"><i class="ti ti-trending-up" style="font-size:12px"></i> +3 novos</div></div>
+          <div class="metric-card"><div class="m-accent" style="background:#1D9E75"></div><div class="m-label">Em Produção</div><div class="m-value">8</div><div class="m-delta neu">4 concluem hoje</div></div>
+          <div class="metric-card"><div class="m-accent" style="background:#BA7517"></div><div class="m-label">Ticket Médio</div><div class="m-value">R$&nbsp;190</div><div class="m-delta down"><i class="ti ti-trending-down" style="font-size:12px"></i> -5% vs ontem</div></div>
+        </div>
+
+        <div class="grid2">
+          <div class="card">
+            <div class="card-head"><span class="card-title"><i class="ti ti-chart-line"></i> Faturamento — 7 dias</span><span class="card-action">Exportar</span></div>
+            <div class="chart-area" id="weekly-chart"></div>
+            <div class="chart-labels" id="weekly-labels"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span class="card-title"><i class="ti ti-clipboard-list"></i> Ordens Recentes</span><span class="card-action" onclick="go(null,'os')">Ver todas</span></div>
+            <div class="os-list">
+              <div class="os-item"><span class="os-num">#0421</span><div class="os-info"><div class="os-name">Banner Lona 3×1m</div><div class="os-client">Marcos Ferreira</div></div><span class="pill pill-amber">Produção</span></div>
+              <div class="os-item"><span class="os-num">#0420</span><div class="os-info"><div class="os-name">Cartões 1000un</div><div class="os-client">Loja da Praia</div></div><span class="pill pill-green">Pronto</span></div>
+              <div class="os-item"><span class="os-num">#0419</span><div class="os-info"><div class="os-name">Adesivos Vinil</div><div class="os-client">Paula Mendes</div></div><span class="pill pill-blue">Ag. Pagto</span></div>
+              <div class="os-item"><span class="os-num">#0418</span><div class="os-info"><div class="os-name">Instalação Fachada</div><div class="os-client">Construtora ABC</div></div><span class="pill pill-purple">Instalação</span></div>
+              <div class="os-item"><span class="os-num">#0417</span><div class="os-info"><div class="os-name">Panfletos A5</div><div class="os-client">Clínica Saúde+</div></div><span class="pill pill-green">Entregue</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card">
+            <div class="card-head"><span class="card-title"><i class="ti ti-chart-pie"></i> Mais Vendidos — Mês</span></div>
+            <div class="bar-row"><div class="bar-label"><span>Banners e Lona</span><span>38%</span></div><div class="bar-track"><div class="bar-fill" style="width:38%;background:#185FA5"></div></div></div>
+            <div class="bar-row"><div class="bar-label"><span>Cartões de Visita</span><span>24%</span></div><div class="bar-track"><div class="bar-fill" style="width:24%;background:#534AB7"></div></div></div>
+            <div class="bar-row"><div class="bar-label"><span>Adesivos Vinil</span><span>19%</span></div><div class="bar-track"><div class="bar-fill" style="width:19%;background:#1D9E75"></div></div></div>
+            <div class="bar-row"><div class="bar-label"><span>Panfletos</span><span>12%</span></div><div class="bar-track"><div class="bar-fill" style="width:12%;background:#D85A30"></div></div></div>
+            <div class="bar-row"><div class="bar-label"><span>Outros</span><span>7%</span></div><div class="bar-track"><div class="bar-fill" style="width:7%;background:#888780"></div></div></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span class="card-title"><i class="ti ti-trophy"></i> Top Clientes</span></div>
+            <div class="client-row"><div class="client-av" style="background:#E6F1FB;color:#0C447C">CA</div><div class="client-info"><div class="client-name">Construtora ABC</div><div class="client-orders">7 pedidos este mês</div></div><div class="client-val">R$ 4.200</div></div>
+            <div class="client-row"><div class="client-av" style="background:#EEEDFE;color:#3C3489">LP</div><div class="client-info"><div class="client-name">Loja da Praia LTDA</div><div class="client-orders">5 pedidos este mês</div></div><div class="client-val">R$ 2.800</div></div>
+            <div class="client-row"><div class="client-av" style="background:#EAF3DE;color:#27500A">CS</div><div class="client-info"><div class="client-name">Clínica Saúde+</div><div class="client-orders">4 pedidos este mês</div></div><div class="client-val">R$ 1.950</div></div>
+            <div class="client-row"><div class="client-av" style="background:#FAEEDA;color:#633806">MF</div><div class="client-info"><div class="client-name">Marcos Ferreira</div><div class="client-orders">3 pedidos este mês</div></div><div class="client-val">R$ 840</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ ORDENS DE SERVIÇO ═══ -->
+      <div class="pane" id="pane-os">
+        <div class="tabs">
+          <div class="tab active" onclick="filterOS(this,'todas')">Todas (12)</div>
+          <div class="tab" onclick="filterOS(this,'producao')">Produção (4)</div>
+          <div class="tab" onclick="filterOS(this,'prontas')">Prontas (3)</div>
+          <div class="tab" onclick="filterOS(this,'instalacao')">Instalação (2)</div>
+          <div class="tab" onclick="filterOS(this,'entregue')">Entregues (3)</div>
+        </div>
+        <div class="os-cards">
+
+          <div class="os-card-full" data-status="producao">
+            <div class="os-card-head">
+              <div><div class="os-card-id">#OS-0421 · Pago ✓ · O.S. gerada automaticamente</div><div class="os-card-title">Banner Lona 3×1m — Frente e Verso</div></div>
+              <span class="pill pill-amber">Em Produção</span>
+            </div>
+            <div class="os-meta">
+              <span class="os-mi"><i class="ti ti-user"></i> Marcos Ferreira</span>
+              <span class="os-mi"><i class="ti ti-truck"></i> Retirada na loja</span>
+              <span class="os-mi"><i class="ti ti-clock"></i> Prazo: hoje 18h</span>
+              <span class="os-mi"><i class="ti ti-currency-dollar"></i> R$ 280,00</span>
+              <span class="os-mi"><i class="ti ti-device-mobile"></i> Notif. enviada</span>
+            </div>
+            <div class="status-btns">
+              <div class="status-lbl">Atualizar status (funcionário via mobile):</div>
+              <div class="sbt-row">
+                <button class="sbt" onclick="setSt(this)">Aguardando</button>
+                <button class="sbt active" onclick="setSt(this)">Em Produção</button>
+                <button class="sbt" onclick="setSt(this)">Secagem</button>
+                <button class="sbt" onclick="setSt(this)">Pronto p/ Retirada</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="os-card-full" data-status="prontas">
+            <div class="os-card-head">
+              <div><div class="os-card-id">#OS-0420 · Pago ✓</div><div class="os-card-title">Cartões de Visita 1000un — Couchê 300g</div></div>
+              <span class="pill pill-green">Pronto p/ Retirada</span>
+            </div>
+            <div class="os-meta">
+              <span class="os-mi"><i class="ti ti-building-store"></i> Loja da Praia LTDA</span>
+              <span class="os-mi"><i class="ti ti-truck"></i> Retirada na loja</span>
+              <span class="os-mi"><i class="ti ti-clock"></i> Concluído 14:30</span>
+              <span class="os-mi"><i class="ti ti-currency-dollar"></i> R$ 150,00</span>
+            </div>
+            <div class="status-btns">
+              <div class="status-lbl">Atualizar status:</div>
+              <div class="sbt-row">
+                <button class="sbt" onclick="setSt(this)">Em Produção</button>
+                <button class="sbt active" onclick="setSt(this)">Pronto p/ Retirada</button>
+                <button class="sbt" onclick="setSt(this)">Entregue ✓</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="os-card-full" data-status="producao">
+            <div class="os-card-head">
+              <div><div class="os-card-id">#OS-0419 · Aguardando Pagamento</div><div class="os-card-title">Adesivos Vinil Recortado 30×20cm — 50un</div></div>
+              <span class="pill pill-blue">Ag. Pagamento</span>
+            </div>
+            <div class="os-meta">
+              <span class="os-mi"><i class="ti ti-user"></i> Paula Mendes</span>
+              <span class="os-mi"><i class="ti ti-calendar"></i> Prazo: 16/05</span>
+              <span class="os-mi"><i class="ti ti-currency-dollar"></i> R$ 320,00</span>
+            </div>
+            <div class="status-btns">
+              <div class="status-lbl" style="color:#854F0B;text-transform:none;font-size:11px">⏳ O.S. gerada automaticamente após confirmação do pagamento.</div>
+            </div>
+          </div>
+
+          <div class="os-card-full" data-status="instalacao">
+            <div class="os-card-head">
+              <div><div class="os-card-id">#OS-0418 · Pago ✓ · instalação agendada</div><div class="os-card-title">Fachada Luminosa Letras Caixa — 4m</div></div>
+              <span class="pill pill-purple">Instalação</span>
+            </div>
+            <div class="os-meta">
+              <span class="os-mi"><i class="ti ti-building"></i> Construtora ABC</span>
+              <span class="os-mi"><i class="ti ti-map-pin"></i> Rua das Flores, 120</span>
+              <span class="os-mi"><i class="ti ti-clock"></i> Saída: 09:15</span>
+              <span class="os-mi"><i class="ti ti-currency-dollar"></i> R$ 1.400,00</span>
+            </div>
+            <div class="status-btns">
+              <div class="status-lbl">Status da instalação:</div>
+              <div class="sbt-row">
+                <button class="sbt" onclick="setSt(this)">Produzido</button>
+                <button class="sbt" onclick="setSt(this)">Em Rota</button>
+                <button class="sbt active" onclick="setSt(this)">Saiu p/ Instalação</button>
+                <button class="sbt" onclick="setSt(this)">Instalado ✓</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="os-card-full" data-status="entregue">
+            <div class="os-card-head">
+              <div><div class="os-card-id">#OS-0417 · Pago ✓ · concluído</div><div class="os-card-title">Panfletos A5 — 500 unidades</div></div>
+              <span class="pill pill-green">Entregue</span>
+            </div>
+            <div class="os-meta">
+              <span class="os-mi"><i class="ti ti-building"></i> Clínica Saúde+</span>
+              <span class="os-mi"><i class="ti ti-check"></i> Retirado em 13/05</span>
+              <span class="os-mi"><i class="ti ti-currency-dollar"></i> R$ 89,00</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ═══ CATÁLOGO ═══ -->
+      <div class="pane" id="pane-cat">
+        <div class="cat-hdr">
+          <div class="cat-hdr-info"><div class="cat-ttl">Catálogo de Produtos</div><div class="cat-sub">6 categorias · 38 produtos ativos</div></div>
+          <div style="display:flex;gap:8px;"><button class="btn btn-ghost"><i class="ti ti-filter"></i> Filtrar</button><button class="btn btn-primary"><i class="ti ti-plus"></i> Novo</button></div>
+        </div>
+        <div class="cat-grid">
+          <div class="cat-card"><div class="cat-badge">Top</div><div class="cat-icon" style="background:#E6F1FB"><i class="ti ti-id" style="color:#185FA5"></i></div><div class="cat-name">Cartões de Visita</div><div class="cat-desc">Couchê 300g, frente e verso, acabamentos variados.</div><div class="cat-price">A partir de R$ 49,90</div></div>
+          <div class="cat-card"><div class="cat-icon" style="background:#FAEEDA"><i class="ti ti-photo" style="color:#BA7517"></i></div><div class="cat-name">Banners e Lonas</div><div class="cat-desc">Lona 440g, alta resolução. Ilhoses inclusos.</div><div class="cat-price">A partir de R$ 89,00</div></div>
+          <div class="cat-card"><div class="cat-icon" style="background:#EAF3DE"><i class="ti ti-file-text" style="color:#3B6D11"></i></div><div class="cat-name">Panfletos</div><div class="cat-desc">Couchê 115g ou 150g, diversas gramaturas.</div><div class="cat-price">A partir de R$ 39,90</div></div>
+          <div class="cat-card"><div class="cat-icon" style="background:#EEEDFE"><i class="ti ti-sticker" style="color:#534AB7"></i></div><div class="cat-name">Adesivos Vinil</div><div class="cat-desc">Corte reto ou recortado, uso interno e externo.</div><div class="cat-price">A partir de R$ 19,90</div></div>
+          <div class="cat-card"><div class="cat-icon" style="background:#FCEBEB"><i class="ti ti-gift" style="color:#791F1F"></i></div><div class="cat-name">Brindes</div><div class="cat-desc">Canetas, canecas, camisetas com sua logo.</div><div class="cat-price">A partir de R$ 8,90</div></div>
+          <div class="cat-card"><div class="cat-icon" style="background:#EDEDEA"><i class="ti ti-building-store" style="color:#5F5E5A"></i></div><div class="cat-name">Fachadas</div><div class="cat-desc">ACM, letras caixa, luminosos. Instalação inclusa.</div><div class="cat-price">Sob consulta</div></div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ── BOTTOM NAV (mobile) ── -->
+  <nav class="bottom-nav">
+    <div class="bn-inner">
+      <div class="bn-item active" id="bn-dash" onclick="go(null,'dash');setBn(this)"><i class="ti ti-layout-dashboard"></i><span>Dashboard</span></div>
+      <div class="bn-item" id="bn-os" onclick="go(null,'os');setBn(this)"><i class="ti ti-clipboard-list"></i><span>O.S.</span><span class="bn-badge">4</span></div>
+      <div class="bn-item" id="bn-cat" onclick="go(null,'cat');setBn(this)"><i class="ti ti-package"></i><span>Catálogo</span></div>
+      <div class="bn-item" onclick="openSidebar()"><i class="ti ti-menu-2"></i><span>Menu</span></div>
+    </div>
+  </nav>
+
+</div>
+
+<script>
+  const titles = { dash:'Dashboard', os:'Ordens de Serviço', cat:'Catálogo de Produtos' };
+
+  function go(el, pane) {
+    if (el) {
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      el.classList.add('active');
+    }
+    document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+    const t = document.getElementById('pane-' + pane);
+    if (t) t.classList.add('active');
+    document.getElementById('page-title').textContent = titles[pane] || 'Dashboard';
+    closeSidebar();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    // sync bottom nav
+    const map = { dash:'bn-dash', os:'bn-os', cat:'bn-cat' };
+    if (map[pane]) {
+      document.querySelectorAll('.bn-item').forEach(b => b.classList.remove('active'));
+      const bn = document.getElementById(map[pane]);
+      if (bn) bn.classList.add('active');
+    }
+  }
+
+  function openSidebar() {
+    document.getElementById('sidebar').classList.add('open');
+    document.getElementById('overlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('overlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function setSt(btn) {
+    btn.closest('.sbt-row').querySelectorAll('.sbt').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function filterOS(tab, filter) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    document.querySelectorAll('.os-card-full').forEach(c => {
+      c.style.display = (filter === 'todas' || c.dataset.status === filter) ? '' : 'none';
+    });
+  }
+
+  function setBn(el) {
+    document.querySelectorAll('.bn-item').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  // weekly chart
+  (function() {
+    const vals = [2100, 3800, 2900, 4100, 3500, 2800, 3240];
+    const days = ['Seg','Ter','Qua','Qui','Sex','Sáb','Hoj'];
+    const max = Math.max(...vals);
+    const chart = document.getElementById('weekly-chart');
+    const labels = document.getElementById('weekly-labels');
+    vals.forEach((v, i) => {
+      const h = Math.round((v / max) * 72);
+      const bar = document.createElement('div');
+      bar.className = 'chart-bar' + (i === 6 ? ' hi' : '');
+      bar.style.height = h + 'px';
+      bar.title = 'R$ ' + v.toLocaleString('pt-BR');
+      chart.appendChild(bar);
+      const lbl = document.createElement('div');
+      lbl.className = 'chart-lbl';
+      lbl.textContent = days[i];
+      labels.appendChild(lbl);
+    });
+  })();
+</script>
+</body>
+</html>
